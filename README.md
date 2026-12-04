@@ -11,7 +11,10 @@ This repository contains an example dockerized Ruby on Rails development configu
 
 ## Example configuration
 
-See the [example](./example) folder.
+See the [examples](./examples) folder:
+
+- [basic](./examples/basic): the basic setup from the blog post.
+- [worktrees](./examples/worktrees): the basic setup plus [git worktrees](https://git-scm.com/docs/git-worktree) support. Each worktree gets its own Docker env (containers, ports, databases).
 
 ## Interactive generator
 
