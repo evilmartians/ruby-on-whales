@@ -5,6 +5,7 @@ require "test_helper"
 class ClaudeFinalizeTest < GeneratorTestCase
   template <<~'CODE'
     DOCKER_DEV_ROOT = ".dockerdev"
+    worktrees = false
     todos = [
       "📝  Important things to take care of:",
       "  - Make sure you have `ENV[\"RAILS_ENV\"] = \"test\"` (not `ENV[\"RAILS_ENV\"] ||= \"test\"`) in your test helper.",

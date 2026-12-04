@@ -2,8 +2,20 @@ version: '7.1'
 
 # Define default environment variables to pass
 # to Docker Compose
+<% if worktrees %>
+environment:
+  # Host ports (bin/diptree shifts every *_PORT variable for each git worktree)
+  RAILS_PORT: 3000
+<% if gemspecs.key?("webpacker") %>
+  WEBPACKER_PORT: 3035
+<% end %>
+<% if gemspecs.key?("vite_ruby") %>
+  VITE_PORT: 3036
+<% end %>
+<% else %>
 # environment:
 #  RAILS_ENV: development
+<% end %>
 
 compose:
   files:
@@ -123,6 +135,14 @@ interaction:
 
 provision:
   - '[[ "$RESET_DOCKER" == "true" ]] && echo "Re-creating the Docker env from scratch..." && dip compose down --volumes || echo "Re-provisioning the Docker env..."'
+<% if worktrees %>
+  # Volumes shared by the main checkout and git worktrees (`external` in compose.yml)
+  - '[[ "$RESET_DOCKER" == "true" ]] && bin/diptree volumes --reset || bin/diptree volumes'
+<% end %>
+<% if worktrees_hook == "lefthook" %>
+  # Git hooks (the post-checkout hook sets up the Docker env for new worktrees)
+  - (command -v lefthook > /dev/null && lefthook install) || echo "⚠️  Install lefthook to set up worktrees automatically (gem install lefthook), or run 'bin/diptree init' in new worktrees"
+<% end %>
 <% if gemspecs.include?("sidekiq-pro") %>
   - dip configure_bundler_credentials
 <% end %>

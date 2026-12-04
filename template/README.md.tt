@@ -53,6 +53,30 @@ dip claude:update
 The CLI binaries live in the `claude_cli` volume, so the update persists between runs without rebuilding the image. Note that rebuilding the image doesn't update the CLI once the volume exists; use `dip claude:update` instead (or remove the volume).
 
 <% end %>
+<% if worktrees %>
+### Git worktrees
+
+Each git worktree gets its own Docker env: a Compose project, host ports, databases<% if node_version %>, and `node_modules`<% end %>. All checkouts share the gems<% if claude %> and Claude<% end %> volumes.
+
+```sh
+# Create a worktree at ../<project>-wt/<branch-slug> and provision it
+bin/diptree new feat/my-feature
+
+# Remove the worktree, its containers and volumes (the branch stays)
+bin/diptree drop my-feature
+```
+
+Then `cd` into the worktree and use `dip` as usual. `bin/diptree new` prints the URLs. Worktree N uses host ports shifted by 100N (e.g., 3100 for Rails in worktree 1).
+
+<% if worktrees_hook == "lefthook" %>
+Worktrees created by other tools (`git worktree add`, editors, AI agents) are set up by the [lefthook](https://lefthook.dev) `post-checkout` hook. `dip provision` installs the hooks if lefthook is present (`gem install lefthook`). Without the hook, run `bin/diptree init` in the new worktree. Then run `dip provision` there.
+<% else %>
+Worktrees created by other tools (`git worktree add`, editors, AI agents) are set up by the `post-checkout` git hook: it must run `bin/diptree hook "$1"`. Without the hook, run `bin/diptree init` in the new worktree. Then run `dip provision` there.
+<% end %>
+
+`bin/diptree` runs on the host and requires Ruby. See [the example](https://github.com/evilmartians/ruby-on-whales/tree/main/examples/worktrees) and `bin/diptree` on how it works.
+
+<% end %>
 ### Useful commands
 
 ```sh

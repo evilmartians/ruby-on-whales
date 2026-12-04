@@ -17,6 +17,7 @@ DOCKER_DEV_ROOT = ".dockerdev"
 <%= include "redis" %>
 <%= include "aptfile" %>
 <%= include "ai" %>
+<%= include "worktrees" %>
 
 # Generate configuration
 aptfile = File.join(DOCKER_DEV_ROOT, "Aptfile")
@@ -39,11 +40,15 @@ end
 
 file "#{DOCKER_DEV_ROOT}/README.md", <%= code("README.md") %>
 
+<%= include "worktrees_setup" %>
+
 todos = []
 
 if database_url
   todos << "  - Don't forget to add `url: \<\%= ENV[\"DATABASE_URL\"] \%\>` to your database.yml"
 end
+
+todos.concat(worktrees_todos)
 
 if todos.any?
   say_status(:warn, "📝  Important things to take care of:")
@@ -55,4 +60,5 @@ end
 say "✅  You're ready to sail!", :cyan
 say "\n"
 say "Check out #{DOCKER_DEV_ROOT}/README.md or run `dip provision && dip up web` 🚀"
+say "Then create isolated git worktrees with `bin/diptree new <branch>` 🌳" if worktrees
 say ""

@@ -23,6 +23,18 @@ if claude_available
       TEXT
     end
 
+    worktrees_text = if worktrees
+      <<~TEXT
+
+        Git worktrees support is enabled (each worktree gets its own Docker env):
+        - `bin/diptree` - Worktree management script (runs on the host; do not change it)
+        - `#{DOCKER_DEV_ROOT}/compose.worktree.yml` - Compose overrides loaded in worktrees only
+        - `x-worktree`, `external` volumes, and `*_PORT` variables in `compose.yml` and `dip.yml`
+      TEXT
+    else
+      ""
+    end
+
     prompt = <<~PROMPT
       I just set up a Docker development environment for this Rails application using the "Ruby on Whales" template.
 
@@ -35,6 +47,7 @@ if claude_available
       - `README.md` - Usage documentation
 
       And `dip.yml` in the project root for the Dip CLI.
+      #{worktrees_text.chomp}
 
       ## TODOs
 

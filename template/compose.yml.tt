@@ -54,8 +54,13 @@ x-backend: &backend
     # updates survive container restarts without rebuilding the image.
     # NOTE: once created, the volume wins over the image; rebuilding the image doesn't update the CLI.
     - claude_cli:/root/.local
+<% if worktrees %>
+    # Claude main config (auth tokens, project list). Worktrees use the main checkout's file (see dip.override.yml)
+    - ${GIT_WORKTREE_MAIN_DIR:-..}/<%= DOCKER_DEV_ROOT %>/.claude.json:/root/.claude.json
+<% else %>
     # Claude main config (auth tokens, project list)
     - ./.claude.json:/root/.claude.json
+<% end %>
 <% end %>
 <% if postgres_version %>
     - ./.psqlrc:/root/.psqlrc:ro
@@ -88,6 +93,10 @@ x-backend: &backend
 <% if claude %>
     CLAUDE_CODE_TMPDIR: /root/.claude/__tmp__
 <% end %>
+<% if worktrees %>
+    # Set in git worktrees (see dip.override.yml)
+    GIT_WORKTREE_ID: ${GIT_WORKTREE_ID:-}
+<% end %>
 <% if postgres_version || redis_version %>
   depends_on:
 <% if postgres_version %>
@@ -113,7 +122,11 @@ services:
     <<: *backend
     command: bundle exec rails server -b 0.0.0.0
     ports:
+<% if worktrees %>
+      - '${RAILS_PORT:-3000}:3000'
+<% else %>
       - '3000:3000'
+<% end %>
 <% if gemspecs.key?("webpacker") || gemspecs.key?("sidekiq") %>
     depends_on:
 <% if gemspecs.key?("webpacker") %>
@@ -188,7 +201,11 @@ services:
     <<: *app
     command: bundle exec ./bin/webpack-dev-server
     ports:
+<% if worktrees %>
+      - '${WEBPACKER_PORT:-3035}:3035'
+<% else %>
       - '3035:3035'
+<% end %>
     volumes:
       - ${PWD}:/${PWD}:cached
       - bundle:/usr/local/bundle
@@ -215,11 +232,27 @@ services:
       <<: *backend_environment
       VITE_RUBY_HOST: 0.0.0.0 # bind to container
     ports:
+<% if worktrees %>
+      - "${VITE_PORT:-3036}:3036"
+<% else %>
       - "3036:3036"
+<% end %>
+<% end %>
+<% if worktrees %>
+
+# List the volumes to be cloned into a worktree's setup on checkout (see bin/diptree)
+x-worktree:
+  clone: [<%= node_version ? "node_modules" : "" %>]
+
+# NOTE: external volumes are shared by the main checkout and all worktrees
 <% end %>
 
 volumes:
   bundle:
+<% if worktrees %>
+    external: true
+    name: <%= app_name %>_bundle
+<% end %>
 <% if node_version %>
   node_modules:
 <% end %>
@@ -247,5 +280,13 @@ volumes:
 <% end %>
 <% if claude %>
   claude:
+<% if worktrees %>
+    external: true
+    name: <%= app_name %>_claude
+<% end %>
   claude_cli:
+<% if worktrees %>
+    external: true
+    name: <%= app_name %>_claude_cli
+<% end %>
 <% end %>

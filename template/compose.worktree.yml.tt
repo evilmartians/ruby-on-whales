@@ -1,0 +1,19 @@
+# Loaded in git worktrees only (bin/diptree adds it to dip.override.yml).
+#
+# Containers in a worktree need the main repo's .git directory to run git commands
+x-worktree-volumes: &worktree_volumes
+  - ${GIT_COMMON_DIR}:${GIT_COMMON_DIR}
+
+services:
+  rails:
+    volumes: *worktree_volumes
+  web:
+    volumes: *worktree_volumes
+<% if gemspecs.key?("sidekiq") %>
+  sidekiq:
+    volumes: *worktree_volumes
+<% end %>
+<% if gemspecs.key?("vite_ruby") %>
+  vite:
+    volumes: *worktree_volumes
+<% end %>

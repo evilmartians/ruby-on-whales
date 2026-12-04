@@ -17,6 +17,8 @@ class ComposeTest < GeneratorTestCase
     redis_version = "5.0"
     app_name = "app-name"
     claude = true
+    worktrees = false
+    worktrees_hook = nil
 
     file "compose.yml", <%= code("compose.yml") %>
   CODE
@@ -104,6 +106,8 @@ class ComposeViteMysqlTest < GeneratorTestCase
     node_version = "20"
     app_name = "app-name"
     claude = false
+    worktrees = false
+    worktrees_hook = nil
 
     file "compose.yml", <%= code("compose.yml") %>
   CODE
@@ -185,6 +189,8 @@ class ComposeMinimalTest < GeneratorTestCase
     redis_version = nil
     app_name = "app-name"
     claude = false
+    worktrees = false
+    worktrees_hook = nil
 
     file "compose.yml", <%= code("compose.yml") %>
   CODE

@@ -17,6 +17,8 @@ class DipTest < GeneratorTestCase
     redis_version = "5.0"
     app_name = "app-name"
     claude = true
+    worktrees = false
+    worktrees_hook = nil
 
     file "dip.yml", <%= code("dip.yml") %>
   CODE
@@ -91,6 +93,8 @@ class DipMinimalTest < GeneratorTestCase
     redis_version = nil
     app_name = "app-name"
     claude = false
+    worktrees = false
+    worktrees_hook = nil
 
     file "dip.yml", <%= code("dip.yml") %>
   CODE
@@ -156,6 +160,8 @@ class DipSidekiqProTest < GeneratorTestCase
     redis_version = "7.0.0"
     app_name = "app-name"
     claude = false
+    worktrees = false
+    worktrees_hook = nil
 
     file "dip.yml", <%= code("dip.yml") %>
   CODE
