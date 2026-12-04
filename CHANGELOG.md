@@ -2,6 +2,8 @@
 
 ## main
 
+## 3.0.0
+
 - Add optional git worktrees support (`bin/diptree`).
 
   See [examples/worktrees](./examples/worktrees).
