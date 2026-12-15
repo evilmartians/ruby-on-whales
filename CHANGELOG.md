@@ -2,6 +2,10 @@
 
 ## main
 
+## 3.1.0
+
+- Refactor AI agent installation to support different (and multiple) agents.
+
 ## 3.0.0
 
 - Add optional git worktrees support (`bin/diptree`).

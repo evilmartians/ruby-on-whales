@@ -46,14 +46,16 @@ x-backend: &backend
     - vite_test:/${PWD}/public/vite-test
 <% end %>
     - history:/usr/local/hist
-<% if claude %>
-    # Claude state (sessions, settings.json, todos, project data) — named volume.
-    - claude:/root/.claude
-    # Claude CLI binaries (~/.local/bin/claude -> ~/.local/share/claude/versions/X).
-    # Seeded from the image on first run; `dip claude:update` writes here, so
-    # updates survive container restarts without rebuilding the image.
-    # NOTE: once created, the volume wins over the image; rebuilding the image doesn't update the CLI.
-    - claude_cli:/root/.local
+<% if agents.any? %>
+    - agent_cli:/root/.local
+    - agent_cache:/root/.cache
+    - xdg_data:/usr/local/xdg
+<% end %>
+<% state_volumes = agents & %w[claude codex copilot] %>
+<% state_volumes.each do |agent| %>
+    - <%= agent %>:/root/.<%= agent %>
+<% end %>
+<% if agents.include?("claude") %>
 <% if worktrees %>
     # Claude main config (auth tokens, project list). Worktrees use the main checkout's file (see dip.override.yml)
     - ${GIT_WORKTREE_MAIN_DIR:-..}/<%= DOCKER_DEV_ROOT %>/.claude.json:/root/.claude.json
@@ -80,7 +82,17 @@ x-backend: &backend
     MALLOC_ARENA_MAX: 2
     WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
     BOOTSNAP_CACHE_DIR: /usr/local/bundle/_bootsnap
+<% if agents.any? %>
+    XDG_DATA_HOME: /usr/local/xdg
+<% else %>
     XDG_DATA_HOME: /${PWD}/tmp/cache
+<% end %>
+<% if agents.include?("codex") %>
+    CODEX_HOME: /root/.codex
+<% end %>
+<% if agents.include?("copilot") %>
+    COPILOT_HOME: /root/.copilot
+<% end %>
 <% if yarn_version %>
     YARN_CACHE_FOLDER: /${PWD}/node_modules/.yarn-cache
 <% end %>
@@ -90,7 +102,7 @@ x-backend: &backend
 <% end %>
     IRB_HISTFILE: /usr/local/hist/.irb_history
     EDITOR: vi
-<% if claude %>
+<% if agents.include?("claude") %>
     CLAUDE_CODE_TMPDIR: /root/.claude/__tmp__
 <% end %>
 <% if worktrees %>
@@ -278,15 +290,12 @@ volumes:
   vite_dev:
   vite_test:
 <% end %>
-<% if claude %>
-  claude:
+<% if agents.any? %>
+<% (state_volumes + %w[agent_cli agent_cache xdg_data]).each do |volume| %>
+  <%= volume %>:
 <% if worktrees %>
     external: true
-    name: <%= app_name %>_claude
+    name: <%= app_name %>_<%= volume %>
 <% end %>
-  claude_cli:
-<% if worktrees %>
-    external: true
-    name: <%= app_name %>_claude_cli
 <% end %>
 <% end %>

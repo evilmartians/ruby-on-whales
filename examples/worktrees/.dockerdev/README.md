@@ -32,6 +32,23 @@ dip rails s
 
 ## Developing with Dip
 
+### Running coding agents
+
+After `dip provision`, install the agents you want. Run the same install command again to update a CLI.
+
+| Agent | Install | Run |
+| --- | --- | --- |
+| Claude Code | `dip install:claude` | `dip claude` |
+| OpenAI Codex | `dip install:codex` | `dip codex` |
+| GitHub Copilot | `dip install:copilot` | `dip copilot` |
+| Google Antigravity | `dip install:antigravity` | `dip antigravity` |
+
+Use `dip install:agents` to install all four. Claude Code also supports `dip claude:update`.
+
+The `agent_cli`, `xdg_data`, and `agent_cache` volumes persist across container runs and image rebuilds. Claude, Codex, and Copilot each have a separate state volume shared across worktrees. Claude also uses the main checkout’s `.dockerdev/.claude.json`.
+
+Only use trusted worktrees. Containers can access shared agent credentials, and `dip claude` skips Claude’s permission prompts.
+
 ### Git worktrees
 
 Each git worktree gets its own Docker env: a Compose project, host ports, databases, and `node_modules`.
@@ -41,7 +58,7 @@ Each git worktree gets its own Docker env: a Compose project, host ports, databa
 bin/diptree new feat/my-feature
 
 # Remove the worktree, its containers and volumes (the branch stays)
-bin/diptree drop my-feature
+bin/diptree drop feat/my-feature
 ```
 
 Then `cd` into the worktree and use `dip` as usual. `bin/diptree new` prints the URLs.

@@ -58,8 +58,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
       $(grep -Ev '^\s*#' /tmp/Aptfile | xargs)
 
-# Install Claude CLI
-RUN curl -fsSL https://claude.ai/install.sh | bash
+# Install agent CLIs at runtime with dip install:<agent>
 ENV PATH /root/.local/bin:$PATH
 ENV IS_SANDBOX 1
 

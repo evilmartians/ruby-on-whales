@@ -202,7 +202,7 @@ class WorktreesComposeTest < GeneratorTestCase
     yarn_version = nil
     redis_version = nil
     app_name = "app-name"
-    claude = true
+    agents = %w[claude]
     worktrees = true
     worktrees_hook = "lefthook"
 
@@ -231,9 +231,9 @@ class WorktreesComposeTest < GeneratorTestCase
   claude:
     external: true
     name: app-name_claude
-  claude_cli:
+  agent_cli:
     external: true
-    name: app-name_claude_cli
+    name: app-name_agent_cli
     YAML
 
     assert_file_contains "dip.yml", <<~YAML
@@ -263,7 +263,7 @@ class WorktreesDisabledComposeTest < GeneratorTestCase
     yarn_version = nil
     redis_version = nil
     app_name = "app-name"
-    claude = true
+    agents = %w[claude]
     worktrees = false
     worktrees_hook = nil
 

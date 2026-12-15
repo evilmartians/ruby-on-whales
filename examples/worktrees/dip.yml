@@ -60,7 +60,7 @@ interaction:
 
   ruby-lsp:
     description: Run Ruby LSP
-    service: ruby-lsp
+    service: rails
     command: bundle exec ruby-lsp
     compose_run_options: [ service-ports, no-deps ]
 
@@ -79,6 +79,48 @@ interaction:
     description: Run Claude CLI
     service: rails
     command: claude --dangerously-skip-permissions
+  codex:
+    description: Run OpenAI Codex CLI
+    service: rails
+    command: codex
+  copilot:
+    description: Run GitHub Copilot CLI
+    service: rails
+    command: copilot
+  antigravity:
+    description: Run Google Antigravity CLI
+    service: rails
+    command: agy
+  'install:claude':
+    description: Install or update Claude Code CLI in the shared agent volume
+    service: rails
+    command: bash -o pipefail -lc 'curl -fsSL https://claude.ai/install.sh | bash'
+    compose_run_options: [ no-deps ]
+  'install:codex':
+    description: Install or update OpenAI Codex CLI in the shared agent volume
+    service: rails
+    command: bash -o pipefail -lc 'curl -fsSL https://chatgpt.com/codex/install.sh | sh'
+    compose_run_options: [ no-deps ]
+  'install:copilot':
+    description: Install or update GitHub Copilot CLI in the shared agent volume
+    service: rails
+    command: bash -o pipefail -lc 'curl -fsSL https://gh.io/copilot-install | PREFIX=/root/.local bash'
+    compose_run_options: [ no-deps ]
+  'install:antigravity':
+    description: Install or update Google Antigravity CLI in the shared agent volume
+    service: rails
+    command: bash -o pipefail -lc 'curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /root/.local/bin'
+    compose_run_options: [ no-deps ]
+  'install:agents':
+    description: Install or update all supported agent CLIs
+    service: rails
+    command: bash -o pipefail -lc 'curl -fsSL https://claude.ai/install.sh | bash && curl -fsSL https://chatgpt.com/codex/install.sh | sh && curl -fsSL https://gh.io/copilot-install | PREFIX=/root/.local bash && curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /root/.local/bin'
+    compose_run_options: [ no-deps ]
+  'claude:update':
+    description: Update Claude Code CLI (persisted in the agent_cli volume)
+    service: rails
+    command: claude update
+    compose_run_options: [ no-deps ]
 
 provision:
   - '[[ "$RESET_DOCKER" == "true" ]] && echo "Re-creating the Docker env from scratch..." && dip compose down --volumes || echo "Re-provisioning the Docker env..."'

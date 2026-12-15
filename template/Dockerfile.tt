@@ -64,11 +64,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
       $(grep -Ev '^\s*#' /tmp/Aptfile | xargs)
 
-<% if claude %>
-# Install Claude CLI
-RUN curl -fsSL https://claude.ai/install.sh | bash
-ENV PATH /root/.local/bin:$PATH
-ENV IS_SANDBOX 1
+<% if agents.any? %>
+# Install the selected CLIs at runtime with dip install:agents
+ENV PATH=/root/.local/bin:$PATH
+<% if agents.include?("claude") %>
+ENV IS_SANDBOX=1
+<% end %>
 
 <% end %>
 # Configure bundler

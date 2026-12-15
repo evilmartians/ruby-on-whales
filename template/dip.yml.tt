@@ -111,14 +111,34 @@ interaction:
     service: redis
     command: redis-cli -h redis
 <% end %>
-<% if claude %>
+<% installers = {
+  "claude" => "curl -fsSL https://claude.ai/install.sh | bash",
+  "codex" => "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+  "copilot" => "curl -fsSL https://gh.io/copilot-install | PREFIX=/root/.local bash",
+  "antigravity" => "curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /root/.local/bin"
+} %>
+<% agents.each do |agent| %>
 
-  claude:
-    description: Run Claude CLI
+  <%= agent %>:
+    description: Run <%= agent.capitalize %> CLI
     service: rails
-    command: claude --dangerously-skip-permissions
+    command: <%= {"claude" => "claude --dangerously-skip-permissions", "antigravity" => "agy"}.fetch(agent, agent) %>
+  'install:<%= agent %>':
+    description: Install or update <%= agent.capitalize %> CLI
+    service: rails
+    command: bash -o pipefail -lc '<%= installers.fetch(agent) %>'
+    compose_run_options: [ no-deps ]
+<% end %>
+<% if agents.any? %>
+  'install:agents':
+    description: Install or update all selected agent CLIs
+    service: rails
+    command: bash -o pipefail -lc '<%= installers.values_at(*agents).join(" && ") %>'
+    compose_run_options: [ no-deps ]
+<% end %>
+<% if agents.include?("claude") %>
   'claude:update':
-    description: Update Claude Code CLI (persisted in the claude_cli volume)
+    description: Update Claude Code CLI (persisted in the agent_cli volume)
     service: rails
     command: claude update
     compose_run_options: [ no-deps ]
@@ -146,7 +166,7 @@ provision:
 <% if gemspecs.include?("sidekiq-pro") %>
   - dip configure_bundler_credentials
 <% end %>
-<% if claude %>
+<% if agents.include?("claude") %>
   - (test -f .dockerdev/.claude.json) || (cp .dockerdev/.claude.json.example .dockerdev/.claude.json)
 <% end %>
 <% if postgres_version %>

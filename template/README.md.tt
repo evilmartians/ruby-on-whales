@@ -31,39 +31,37 @@ dip rails s
 ```
 
 ## Developing with Dip
-<% if claude %>
-### Using Claude
+<% if agents.any? %>
+### Coding agents
 
-You run Claude within Docker as follows:
+After provisioning, run `dip install:agents` to install or update all selected CLIs, or install them individually.
 
-```sh
-dip claude
-```
+| Install or update | Run |
+| --- | --- |
+<% agents.each do |agent| %>
+| `dip install:<%= agent %>` | `dip <%= agent %>` |
+<% end %>
 
-You will need to authenticate it on the first launch.
-
-Note that it runs with `--dangerously-skip-permissions` by default. The sessions, plugins, skills, etc persist between runs (stored in a volume).
-
-To update the Claude CLI, run:
-
-```sh
-dip claude:update
-```
-
-The CLI binaries live in the `claude_cli` volume, so the update persists between runs without rebuilding the image. Note that rebuilding the image doesn't update the CLI once the volume exists; use `dip claude:update` instead (or remove the volume).
+The CLIs persist in Docker volumes across image rebuilds. Authenticate each agent on first use.
+<% if agents.include?("claude") %>
+`dip claude` skips permission prompts. Use `dip claude:update` to update Claude Code.
+<% end %>
+<% if worktrees %>
+Only use trusted worktrees. They can access shared agent credentials.
+<% end %>
 
 <% end %>
 <% if worktrees %>
 ### Git worktrees
 
-Each git worktree gets its own Docker env: a Compose project, host ports, databases<% if node_version %>, and `node_modules`<% end %>. All checkouts share the gems<% if claude %> and Claude<% end %> volumes.
+Each git worktree gets its own Docker env: a Compose project, host ports, databases<% if node_version %>, and `node_modules`<% end %>. All checkouts share the gems<% if agents.any? %> and agent<% end %> volumes.
 
 ```sh
 # Create a worktree at ../<project>-wt/<branch-slug> and provision it
 bin/diptree new feat/my-feature
 
 # Remove the worktree, its containers and volumes (the branch stays)
-bin/diptree drop my-feature
+bin/diptree drop feat/my-feature
 ```
 
 Then `cd` into the worktree and use `dip` as usual. `bin/diptree new` prints the URLs. Worktree N uses host ports shifted by 100N (e.g., 3100 for Rails in worktree 1).

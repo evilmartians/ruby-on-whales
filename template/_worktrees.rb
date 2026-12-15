@@ -13,7 +13,7 @@ begin
     say "\n"
     say "We can add git worktrees support via bin/diptree (\"dip worktree\"):"
     say "  - Each worktree gets its own Docker env: a Compose project, host ports, databases, and node_modules."
-    say "  - All checkouts share the gems and Claude volumes."
+    say "  - All checkouts share gems and any configured agent volumes."
     say "  - `bin/diptree new <branch>` creates and provisions a worktree. `bin/diptree drop <name>` removes it."
     say "  - bin/diptree runs on the host and requires Ruby there."
     say "See the example: https://github.com/evilmartians/ruby-on-whales/tree/main/examples/worktrees", :blue

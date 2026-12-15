@@ -33,7 +33,7 @@ if postgres_version
   file "#{DOCKER_DEV_ROOT}/.psqlrc", <%= code(".psqlrc") %>
 end
 
-if claude
+if agents.include?("claude")
   file "#{DOCKER_DEV_ROOT}/.claude.json.example", "{}"
   file "#{DOCKER_DEV_ROOT}/.gitignore", "/.claude.json\n"
 end
@@ -49,6 +49,7 @@ if database_url
 end
 
 todos.concat(worktrees_todos)
+todos << "  - Run `dip install:agents` after `dip provision` to install #{agents.join(", ")}." if agents.any?
 
 if todos.any?
   say_status(:warn, "📝  Important things to take care of:")

@@ -16,7 +16,7 @@ class ComposeTest < GeneratorTestCase
     yarn_version = "1.22.17"
     redis_version = "5.0"
     app_name = "app-name"
-    claude = true
+    agents = %w[claude]
     worktrees = false
     worktrees_hook = nil
 
@@ -105,7 +105,7 @@ class ComposeViteMysqlTest < GeneratorTestCase
     redis_version = nil
     node_version = "20"
     app_name = "app-name"
-    claude = false
+    agents = []
     worktrees = false
     worktrees_hook = nil
 
@@ -188,7 +188,7 @@ class ComposeMinimalTest < GeneratorTestCase
     yarn_version = nil
     redis_version = nil
     app_name = "app-name"
-    claude = false
+    agents = []
     worktrees = false
     worktrees_hook = nil
 

@@ -16,11 +16,11 @@
 #
 # == How it works
 #
-# - A lefthook `post-checkout` hook runs `bin/diptree init` for new worktrees. It also works for worktrees that Zed or Claude Code create. Run `bin/diptree init` by hand if the hook didn't run.
+# - A lefthook `post-checkout` hook runs `bin/diptree init` for new worktrees. It also works for worktrees that editors or coding agents create. Run `bin/diptree init` by hand if the hook didn't run.
 # - `init` writes a gitignored `dip.override.yml` with the Compose project name and host ports. The ports are the `*_PORT` variables in the `dip.yml` `environment`: worktree N uses <port>+100N (e.g., 3100 for Rails in worktree 1).
 # - `init` copies credential keys and `.bundle/config` from the main checkout (an allowlist in the script).
-# - `init` clones the volumes in `x-worktree.clone` (`compose.yml`) from the main checkout. The `external` volumes (gems and Claude) are shared by all checkouts; `RESET_DOCKER=true dip provision` re-creates them from the main checkout only. Other volumes start empty (e.g., each worktree has its own Postgres and Redis; `dip provision` creates the databases).
-# - `compose.worktree.yml` mounts the main repo's `.git` directory into the containers. `compose.yml` mounts the main checkout's `.dockerdev/.claude.json` via `GIT_WORKTREE_MAIN_DIR`.
+# - `init` clones the volumes in `x-worktree.clone` (`compose.yml`) from the main checkout. The `external` volumes (gems and any configured agent volumes) are shared by all checkouts; `RESET_DOCKER=true dip provision` re-creates them from the main checkout only. Other volumes start empty (e.g., each worktree has its own Postgres and Redis; `dip provision` creates the databases).
+# - `compose.worktree.yml` mounts the main repo's `.git` directory into the containers. `compose.yml` can mount files from the main checkout via `GIT_WORKTREE_MAIN_DIR`.
 #
 # Set `WORKTREES_DIR` to create worktrees in another directory.
 #
@@ -41,6 +41,7 @@ class Worktree
     config/master.key
     config/credentials/development.key
     config/credentials/test.key
+    lefthook-local.yml
   ].freeze
 
   # Host ports: <port> + SLOT_STEP * slot (slot 0 is the main checkout).
@@ -236,9 +237,17 @@ class Worktree
         "--label", "com.docker.compose.project=#{project}",
         "--label", "com.docker.compose.volume=#{volume}",
         dst, out: File::NULL
-      # NOTE: a plain copy isn't safe for the volumes of running databases (e.g., Postgres data)
-      sh! "docker", "run", "--rm", "--entrypoint", "sh",
-        "-v", "#{src}:/from", "-v", "#{dst}:/to", image, "-c", "cp -a /from/. /to/"
+      # Use SQLite's online backup API for live databases. Keep Postgres and Redis out of x-worktree.clone.
+      sh! "docker", "run", "--rm", "--entrypoint", "bash",
+        "-v", "#{src}:/from", "-v", "#{dst}:/to", image, "-e", "-o", "pipefail", "-c", <<~'SH'
+          cp -a /from/. /to/
+          find /from -type f -name '*.sqlite3' -print0 | while IFS= read -r -d '' db; do
+            dest="/to${db#/from}"
+            sqlite3 "$db" ".backup /tmp/snapshot.sqlite3"
+            rm -f "$dest-wal" "$dest-shm" "$dest-journal"
+            mv /tmp/snapshot.sqlite3 "$dest"
+          done
+        SH
     end
   end
 
